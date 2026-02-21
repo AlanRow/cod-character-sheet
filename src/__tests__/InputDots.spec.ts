@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import { mount } from '@vue/test-utils'
-import InputDots from '@/components/InputDots.vue'
+import { InputDots } from '@/components/InputDots'
 
 describe('InputDots', () => {
   it('renders exactly max dots (e.g. min=0 max=5 → 5 dots)', () => {
