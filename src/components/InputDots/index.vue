@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+
 import { useRange } from '@/composables/useRange'
 
-import { clampValue } from '@/utils/clampValue'
 import { useModel } from './useModel'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 const DEFAULT_MAX = 5
 
@@ -40,27 +41,76 @@ function handleKeydown(event: KeyboardEvent, _dotIndex: number, _index: number):
 </script>
 
 <template>
-  <div role="radiogroup" :aria-label="ariaLabel ?? undefined" class="input-dots">
+  <div class="input-dots-wrapper">
     <button
-      v-for="(dotIndex, index) in optionsList"
-      :key="dotIndex"
+      v-if="min === 0"
       type="button"
-      role="radio"
-      :aria-checked="isChecked(dotIndex)"
-      :aria-posinset="index + 1"
-      :aria-setsize="optionsList.length"
-      :tabindex="focusedIndex === index ? 0 : -1"
-      :class="['input-dots__button', { 'input-dots__button--checked': isChecked(dotIndex) }]"
-      :data-value="dotIndex + 1"
-      @click="setValue(dotIndex + 1)"
-      @keydown.prevent="handleKeydown($event, dotIndex, index)"
+      class="input-dots__reset"
+      aria-label="Set to zero"
+      @click="setValue(0)"
     >
-      <span class="input-dots__sr-only">{{ dotIndex + 1 }}</span>
+      <FontAwesomeIcon icon="fa-sold fa-xmark" aria-hidden="true" />
     </button>
+    <div role="radiogroup" :aria-label="ariaLabel ?? undefined" class="input-dots">
+      <button
+        v-for="(dotIndex, index) in optionsList"
+        :key="dotIndex"
+        type="button"
+        role="radio"
+        :aria-checked="isChecked(dotIndex)"
+        :aria-posinset="index + 1"
+        :aria-setsize="optionsList.length"
+        :tabindex="focusedIndex === index ? 0 : -1"
+        :class="['input-dots__button', { 'input-dots__button--checked': isChecked(dotIndex) }]"
+        :data-value="dotIndex + 1"
+        @click="setValue(dotIndex + 1)"
+        @keydown.prevent="handleKeydown($event, dotIndex, index)"
+      >
+        <span class="input-dots__sr-only">{{ dotIndex + 1 }}</span>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.input-dots-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.input-dots__reset {
+  position: absolute;
+  left: 0;
+  transform: translateX(-100%);
+  margin-right: 0.25rem;
+  padding: 0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: currentColor;
+  opacity: 0.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.input-dots__reset:hover {
+  opacity: 1;
+}
+
+.input-dots__reset:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .input-dots {
   display: inline-flex;
   gap: 0.25rem;

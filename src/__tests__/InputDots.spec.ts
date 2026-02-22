@@ -130,4 +130,30 @@ describe('InputDots', () => {
     await buttons[1]!.trigger('keydown', { key: 'ArrowDown' })
     expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
   })
+
+  it('renders reset (cross) button when min is 0', () => {
+    const wrapper = mount(InputDots, {
+      props: { modelValue: 2, min: 0, max: 5 },
+    })
+    const reset = wrapper.find('.input-dots__reset')
+    expect(reset.exists()).toBe(true)
+    expect(reset.attributes('aria-label')).toBe('Set to zero')
+  })
+
+  it('does not render reset button when min > 0', () => {
+    const wrapper = mount(InputDots, {
+      props: { modelValue: 2, min: 2, max: 5 },
+    })
+    const reset = wrapper.find('.input-dots__reset')
+    expect(reset.exists()).toBe(false)
+  })
+
+  it('clicking reset button sets value to 0', async () => {
+    const wrapper = mount(InputDots, {
+      props: { modelValue: 3, min: 0, max: 5 },
+    })
+    const reset = wrapper.find('.input-dots__reset')
+    await reset.trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[0]])
+  })
 })

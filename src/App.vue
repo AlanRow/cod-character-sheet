@@ -6,7 +6,7 @@ const value = ref(1)
 </script>
 
 <template>
-  <InputDots v-model="value" :min="1" :max="5" />
+  <InputDots v-model="value" :min="0" :max="5" />
 </template>
 
 <style scoped></style>
