@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { InputDots } from './components/InputDots'
+import { reactive } from 'vue'
+import AttributesForm from '@/components/AttributesForm.vue'
 
-const value = ref(1)
+const state = reactive({
+  attributes: {
+    mental: { intelligence: 1, wits: 1, resolve: 1 },
+    physical: { strength: 1, dexterity: 1, stamina: 1 },
+    social: { presence: 1, manipulation: 1, composure: 1 },
+  },
+})
 </script>
 
 <template>
-  <InputDots v-model="value" :min="0" :max="5" />
+  <AttributesForm :attributes="state.attributes" />
 </template>
 
 <style scoped></style>
