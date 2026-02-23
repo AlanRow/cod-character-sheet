@@ -6,7 +6,7 @@ import CodInputDots from '@/components/CodInputDots.vue'
 describe('InputDots', () => {
   it('renders default dots', () => {
     const wrapper = mount(CodInputDots, {
-      props: { modelValue: 0 },
+      props: { modelValue: 1 },
     })
     const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
     expect(buttons).toHaveLength(5)
@@ -14,7 +14,7 @@ describe('InputDots', () => {
 
   it('renders exactly max dots', () => {
     const wrapper = mount(CodInputDots, {
-      props: { modelValue: 0, max: 7 },
+      props: { modelValue: 1, max: 7 },
     })
     const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
     expect(buttons).toHaveLength(7)
@@ -22,7 +22,7 @@ describe('InputDots', () => {
 
   it('passes aria-label', () => {
     const wrapper = mount(CodInputDots, {
-      props: { modelValue: 0, max: 5, ariaLabel: 'Score' },
+      props: { modelValue: 1, max: 5, ariaLabel: 'Score' },
     })
     const group = wrapper.find('[data-qa="input-dots"]')
     expect(group.exists()).toBe(true)
@@ -43,7 +43,7 @@ describe('InputDots', () => {
 
   it('clicking dot at index i sets value to i+1', async () => {
     const wrapper = mount(CodInputDots, {
-      props: { modelValue: 0, max: 5 },
+      props: { modelValue: 1, max: 5 },
     })
     const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
     await buttons[3]!.trigger('click')
@@ -58,6 +58,14 @@ describe('InputDots', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
   })
 
+  it('ArrowRight dont increase above max', async () => {
+    const wrapper = mount(CodInputDots, {
+      props: { modelValue: 5, max: 5 },
+    })
+    await wrapper.trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.emitted('update:modelValue')?.length ?? 0).toBe(0)
+  })
+
   it('ArrowLeft decreases value', async () => {
     const wrapper = mount(CodInputDots, {
       props: { modelValue: 2, max: 5 },
@@ -66,17 +74,20 @@ describe('InputDots', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[1]])
   })
 
-  it('ArrowLeft from first dot does not go below 1 for not-clearable', async () => {
+  it('ArrowLeft dont decrese below 0 (with clerable)', async () => {
+    const wrapper = mount(CodInputDots, {
+      props: { modelValue: 0, max: 5, clearable: true },
+    })
+    await wrapper.trigger('keydown', { key: 'ArrowLeft' })
+    expect(wrapper.emitted('update:modelValue')?.length ?? 0).toBe(0)
+  })
+
+  it('ArrowLeft dont decrese below 1 (with not-clerable)', async () => {
     const wrapper = mount(CodInputDots, {
       props: { modelValue: 1, max: 5 },
     })
-    const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
     await wrapper.trigger('keydown', { key: 'ArrowLeft' })
-    expect(buttons[0]!.attributes('aria-checked')).toBe('true')
-    expect(buttons[1]!.attributes('aria-checked')).toBe('false')
-    expect(buttons[2]!.attributes('aria-checked')).toBe('false')
-    expect(buttons[3]!.attributes('aria-checked')).toBe('false')
-    expect(buttons[4]!.attributes('aria-checked')).toBe('false')
+    expect(wrapper.emitted('update:modelValue')?.length ?? 0).toBe(0)
   })
 
   it('ArrowDown decreases value', async () => {
