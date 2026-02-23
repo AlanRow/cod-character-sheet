@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useRange } from '@/composables/useRange'
-
-import { useModel } from './useModel'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 const DEFAULT_MAX = 5
@@ -12,28 +9,36 @@ const model = defineModel<number>({ default: 0 })
 
 const props = withDefaults(
   defineProps<{
-    min?: number
     max?: number
     ariaLabel?: string
+    disabled?: boolean
+    clearable?: boolean
   }>(),
-  { min: 0, max: DEFAULT_MAX },
+  { max: DEFAULT_MAX, disabled: false, clearable: false },
 )
 
-const { setValue, isChecked } = useModel({ model, min: () => props.min, max: props.max })
+const options = computed(() => {
+  return Array.from({ length: props.max }, (_, i) => ({
+    value: i + 1,
+    isChecked: i < model.value,
+  }))
+})
 
-const optionsList = useRange(() => props.max)
+function setValue(value: number) {
+  if (value < 0 || value > props.max) return
+  if (value < 1 && !props.clearable) return
 
-/** Index of the dot that has tabindex=0 (last checked dot, or first when value is 0). */
-const focusedIndex = computed(() => (model.value === 0 ? 0 : model.value - 1))
+  model.value = value
+}
 
-function handleKeydown(event: KeyboardEvent, _dotIndex: number, _index: number): void {
+function handleKeydown(event: KeyboardEvent): void {
   switch (event.key) {
     case 'ArrowLeft':
-    case 'ArrowUp':
+    case 'ArrowDown':
       setValue(model.value - 1)
       break
     case 'ArrowRight':
-    case 'ArrowDown':
+    case 'ArrowUp':
       setValue(model.value + 1)
       break
   }
@@ -41,33 +46,40 @@ function handleKeydown(event: KeyboardEvent, _dotIndex: number, _index: number):
 </script>
 
 <template>
-  <div class="input-dots-wrapper">
+  <div
+    class="input-dots-wrapper"
+    tabindex="0"
+    data-qa="input-dots-wrapper"
+    @keydown.prevent="handleKeydown"
+  >
     <button
-      v-if="min === 0"
+      v-if="clearable"
       type="button"
       class="input-dots__reset"
       aria-label="Set to zero"
+      data-qa="input-dots-reset"
       @click="setValue(0)"
     >
       <FontAwesomeIcon icon="fa-sold fa-xmark" aria-hidden="true" />
     </button>
-    <div role="radiogroup" :aria-label="ariaLabel ?? undefined" class="input-dots">
+    <div
+      role="radiogroup"
+      class="input-dots"
+      :aria-label="ariaLabel ?? undefined"
+      data-qa="input-dots"
+    >
       <button
-        v-for="(dotIndex, index) in optionsList"
-        :key="dotIndex"
+        v-for="opt in options"
+        :key="opt.value"
+        :class="['input-dots__button', { 'input-dots__button--checked': opt.isChecked }]"
         type="button"
+        tabindex="-1"
         role="radio"
-        :aria-checked="isChecked(dotIndex)"
-        :aria-posinset="index + 1"
-        :aria-setsize="optionsList.length"
-        :tabindex="focusedIndex === index ? 0 : -1"
-        :class="['input-dots__button', { 'input-dots__button--checked': isChecked(dotIndex) }]"
-        :data-value="dotIndex + 1"
-        @click="setValue(dotIndex + 1)"
-        @keydown.prevent="handleKeydown($event, dotIndex, index)"
-      >
-        <span class="input-dots__sr-only">{{ dotIndex + 1 }}</span>
-      </button>
+        :data-value="opt.value"
+        :aria-checked="opt.isChecked"
+        :data-qa="`input-dots-item`"
+        @click="setValue(opt.value)"
+      ></button>
     </div>
   </div>
 </template>
@@ -142,17 +154,5 @@ function handleKeydown(event: KeyboardEvent, _dotIndex: number, _index: number):
 
 .input-dots__button--checked {
   background: currentColor;
-}
-
-.input-dots__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 </style>
