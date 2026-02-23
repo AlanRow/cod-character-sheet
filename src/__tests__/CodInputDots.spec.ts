@@ -138,4 +138,38 @@ describe('InputDots', () => {
     await reset.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toEqual([[0]])
   })
+
+  it('Buttons do nothing when input disabled', async () => {
+    const wrapper = mount(CodInputDots, {
+      props: { modelValue: 1, max: 5, disabled: true },
+    })
+    const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
+    await buttons[2]?.trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.length ?? 0).toBe(0)
+
+    expect(buttons[0]!.attributes('aria-checked')).toBe('true')
+    expect(buttons[1]!.attributes('aria-checked')).toBe('false')
+    expect(buttons[2]!.attributes('aria-checked')).toBe('false')
+    expect(buttons[3]!.attributes('aria-checked')).toBe('false')
+    expect(buttons[4]!.attributes('aria-checked')).toBe('false')
+  })
+
+  it('Arrows do nothing when input disabled', async () => {
+    const wrapper = mount(CodInputDots, {
+      props: { modelValue: 3, max: 5, disabled: true },
+    })
+
+    const buttons = wrapper.findAll('[data-qa="input-dots-item"]')
+
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']) {
+      await wrapper.trigger('keydown', { key })
+      expect(buttons[0]!.attributes('aria-checked')).toBe('true')
+      expect(buttons[1]!.attributes('aria-checked')).toBe('true')
+      expect(buttons[2]!.attributes('aria-checked')).toBe('true')
+      expect(buttons[3]!.attributes('aria-checked')).toBe('false')
+      expect(buttons[4]!.attributes('aria-checked')).toBe('false')
+    }
+
+    expect(wrapper.emitted('update:modelValue')?.length ?? 0).toBe(0)
+  })
 })

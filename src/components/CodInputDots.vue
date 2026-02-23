@@ -25,6 +25,7 @@ const options = computed(() => {
 })
 
 function setValue(value: number) {
+  if (props.disabled) return
   if (value < 0 || value > props.max) return
   if (value < 1 && !props.clearable) return
 
@@ -48,6 +49,7 @@ function handleKeydown(event: KeyboardEvent): void {
 <template>
   <div
     class="input-dots-wrapper"
+    :class="{ 'input-dots-wrapper_disabled': disabled }"
     tabindex="0"
     data-qa="input-dots-wrapper"
     @keydown.prevent="handleKeydown"
@@ -56,7 +58,9 @@ function handleKeydown(event: KeyboardEvent): void {
       v-if="clearable"
       type="button"
       class="input-dots__reset"
+      :disabled="disabled"
       aria-label="Set to zero"
+      :aria-disabled="disabled"
       data-qa="input-dots-reset"
       @click="setValue(0)"
     >
@@ -71,12 +75,15 @@ function handleKeydown(event: KeyboardEvent): void {
       <button
         v-for="opt in options"
         :key="opt.value"
-        :class="['input-dots__button', { 'input-dots__button--checked': opt.isChecked }]"
+        class="input-dots__button"
+        :class="{ 'input-dots__button--checked': opt.isChecked }"
         type="button"
         tabindex="-1"
         role="radio"
+        :disabled="disabled"
         :data-value="opt.value"
         :aria-checked="opt.isChecked"
+        :aria-disabled="disabled"
         :data-qa="`input-dots-item`"
         @click="setValue(opt.value)"
       ></button>
@@ -84,11 +91,15 @@ function handleKeydown(event: KeyboardEvent): void {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .input-dots-wrapper {
   position: relative;
   display: inline-flex;
   align-items: center;
+
+  &_disabled {
+    filter: grayscale(50%);
+  }
 }
 
 .input-dots__reset {
