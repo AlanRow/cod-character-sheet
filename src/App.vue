@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
-import AttributesForm from '@/components/AttributesForm.vue'
+import { computed, reactive } from 'vue'
+import CodInputDots from './components/CodInputDots.vue'
+import { MaterialCharacter } from './models/base-character'
 
-const state = reactive({
-  attributes: {
-    mental: { intelligence: 1, wits: 1, resolve: 1 },
-    physical: { strength: 1, dexterity: 1, stamina: 1 },
-    social: { presence: 1, manipulation: 1, composure: 1 },
-  },
-})
+const character = new MaterialCharacter()
 </script>
 
 <template>
-  <AttributesForm :attributes="state.attributes" />
+  <div class="attributes-column">
+    <div class="attribute-field">
+      <label class="attribute-label">Strength</label>
+      <CodInputDots v-model="" />
+    </div>
+  </div>
+  <div class="attributes-column"></div>
+  <div class="attributes-column"></div>
 </template>
 
 <style scoped></style>
