@@ -134,20 +134,41 @@ describe('Material character class', () => {
       expect(character.getDamage('bashing')).toBe(0)
     })
 
-    it('Inflict damage', () => {
+    it('Inflict damage no more than health', () => {
       const character = createMaterialCharacter()
       character.inflictDamage('aggravated', 1)
+      character.inflictDamage('lethal', 2)
+      character.inflictDamage('bashing', 2)
       expect(character.getDamage('aggravated')).toBe(1)
-      expect(character.getDamage('lethal')).toBe(0)
-      expect(character.getDamage('bashing')).toBe(0)
+      expect(character.getDamage('lethal')).toBe(2)
+      expect(character.getDamage('bashing')).toBe(2)
     })
 
-    it('Inflict aggravated more than full health', () => {
+    it('Lethal overwrite bashing on full damaged', () => {
       const character = createMaterialCharacter()
-      character.inflictDamage('aggravated', 8)
-      expect(character.getDamage('aggravated')).toBe(6)
-      expect(character.getDamage('lethal')).toBe(0)
-      expect(character.getDamage('bashing')).toBe(0)
+      character.inflictDamage('bashing', 4)
+      character.inflictDamage('lethal', 4)
+      expect(character.getDamage('aggravated')).toBe(0)
+      expect(character.getDamage('lethal')).toBe(4)
+      expect(character.getDamage('bashing')).toBe(2)
+    })
+
+    it('Aggravated overwrite bashing on full damaged', () => {
+      const character = createMaterialCharacter()
+      character.inflictDamage('bashing', 3)
+      character.inflictDamage('lethal', 3)
+      character.inflictDamage('aggravated', 2)
+      expect(character.getDamage('aggravated')).toBe(2)
+      expect(character.getDamage('lethal')).toBe(3)
+      expect(character.getDamage('bashing')).toBe(1)
+    })
+
+    it('Aggravated overwrite lethal on full damaged when there is no bashing', () => {
+      const character = createMaterialCharacter()
+      character.inflictDamage('lethal', 3)
+      character.inflictDamage('aggravated', 4)
+      expect(character.getDamage('aggravated')).toBe(4)
+      expect(character.getDamage('lethal')).toBe(2)
     })
 
     it('Inflict lethal by bashing damage', () => {
@@ -174,34 +195,6 @@ describe('Material character class', () => {
       expect(character.getDamage('bashing')).toBe(0)
     })
 
-    it("Lethal & aggravated don't reduce bashing & lethal when it's less than full health", () => {
-      const character = createMaterialCharacter()
-      character.inflictDamage('bashing', 2)
-      character.inflictDamage('lethal', 2)
-      character.inflictDamage('aggravated', 1)
-      expect(character.getDamage('aggravated')).toBe(1)
-      expect(character.getDamage('lethal')).toBe(2)
-      expect(character.getDamage('bashing')).toBe(2)
-    })
-
-    it("Lethal reduce bashing when it's more than full health", () => {
-      const character = createMaterialCharacter()
-      character.inflictDamage('bashing', 6)
-      character.inflictDamage('lethal', 3)
-      expect(character.getDamage('lethal')).toBe(3)
-      expect(character.getDamage('bashing')).toBe(3)
-      expect(character.getDamage('aggravated')).toBe(0)
-    })
-
-    it("Aggravated reduce lethal when it's more than full health", () => {
-      const character = createMaterialCharacter()
-      character.inflictDamage('lethal', 6)
-      character.inflictDamage('aggravated', 3)
-      expect(character.getDamage('aggravated')).toBe(3)
-      expect(character.getDamage('lethal')).toBe(3)
-      expect(character.getDamage('bashing')).toBe(0)
-    })
-
     it('Clear damage', () => {
       const character = createMaterialCharacter()
       character.inflictDamage('bashing', 6)
@@ -215,9 +208,9 @@ describe('Material character class', () => {
   })
 
   describe('Calculated parameters', () => {
-    it('Get speed = size factor + strength + dexterity', () => {
+    it('Get speed = speed factor + strength + dexterity', () => {
       const character = createMaterialCharacter()
-      character.sizeFactor = 6
+      character.speedFactor = 6
       character.setAttribute('strength', 3)
       character.setAttribute('dexterity', 4)
       expect(character.getSpeed()).toBe(13)
@@ -228,7 +221,7 @@ describe('Material character class', () => {
       character.setSkill('athletics', 3)
       character.setAttribute('wits', 4)
       character.setAttribute('dexterity', 5)
-      expect(character.getDefense()).toBe(8)
+      expect(character.getDefense()).toBe(7)
 
       character.setAttribute('dexterity', 2)
       expect(character.getDefense()).toBe(5)

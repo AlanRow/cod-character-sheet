@@ -34,6 +34,11 @@ export const testBaseCharacter = <
       character.willpower = character.getMaxWillpower() + 1
       expect(character.willpower).toBe(0)
     })
+    it('Name set', () => {
+      const character = createCharacter()
+      character.name = 'William Folkner'
+      expect(character.name).toBe('William Folkner')
+    })
     it('Size factor set', () => {
       const character = createCharacter()
       character.sizeFactor = 4

@@ -162,31 +162,59 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
     return this._damage[type]
   }
   inflictDamage(type: DamageType, value: number): void {
-    this._damage[type] += value
+    const undamaged = this.getUndamaged()
 
-    if (this.getFullHealth() >= this.getFullDamage()) return
-
-    if (this.getDamage('bashing') > 0) {
-      const change = Math.min(
-        this.getDamage('bashing'),
-        this.getFullDamage() - this.getFullHealth(),
-      )
-      this._damage.lethal += change
-      this._damage.bashing -= change * 2
+    /** If there is less or equal new damage than rest health, just add it */
+    if (value <= undamaged) {
+      this._damage[type] += value
+      return
     }
 
-    if (this.getDamage('lethal') > 0) {
-      const change = Math.min(this.getDamage('lethal'), this.getFullDamage() - this.getFullHealth())
-      this._damage.aggravated += change
-      this._damage.lethal -= change * 2
+    /** when there is more damage, than we can place, we need to transform lighter damage to severer */
+    // const damageToInflict = { ...this._damage } // clone damage before it will be consistent
+    // damageToInflict[type] += value
+
+    // const { bashing, lethal, aggravated } = damageToInflict
+
+    // const damagesList = [bashing, lethal, aggravated]
+    // const fullDamage = damagesList.reduce((amount, damage) => amount + damage, 0)
+    // let difference = fullDamage - this.getFullHealth() // need to make it 0 (if it's possible)
+
+    /** Place free damage */
+    if (undamaged > 0) {
+      this._damage[type] += undamaged
+      value -= undamaged
     }
 
-    if (this.getFullHealth() < this.getDamage('aggravated')) {
-      this._damage = {
-        aggravated: this.getFullHealth(),
-        lethal: 0,
-        bashing: 0,
-      }
+    /** Now we can only overwrite or enhance damage */
+
+    /** Check if we can overwrite some lighter damage with it */
+    let overwriteDamageType: DamageType | null = 'bashing'
+    while (overwriteDamageType !== type && overwriteDamageType !== null && value > 0) {
+      const overwriteDamage = this._damage[overwriteDamageType]
+      const overwriteValue = Math.min(overwriteDamage, value)
+      value -= overwriteValue
+      this._damage[overwriteDamageType] -= overwriteValue
+      this._damage[type] += overwriteValue
+
+      overwriteDamageType = MaterialCharacter.getSevererDamageType(overwriteDamageType)
+    }
+
+    /** quit if overwriting helps and damage placed */
+    if (value === 0) return
+
+    /** Otherwise we only can enhance damage type because all lighter damage is overwritten */
+    let enhancingDamageType: DamageType | null = type
+    while (value > 0 && enhancingDamageType !== null) {
+      const enhancedType = MaterialCharacter.getSevererDamageType(enhancingDamageType)
+      if (enhancedType === null) break // impossible, but check
+
+      const enhancedValue = Math.min(value, this._damage[enhancingDamageType])
+      this._damage[enhancedType] += enhancedValue
+      this._damage[enhancingDamageType] -= enhancedValue
+      value -= enhancedValue
+
+      enhancingDamageType = enhancedType
     }
   }
   clearDamage(): void {
