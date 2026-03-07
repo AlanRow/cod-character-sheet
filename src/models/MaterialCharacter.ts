@@ -170,17 +170,7 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
       return
     }
 
-    /** when there is more damage, than we can place, we need to transform lighter damage to severer */
-    // const damageToInflict = { ...this._damage } // clone damage before it will be consistent
-    // damageToInflict[type] += value
-
-    // const { bashing, lethal, aggravated } = damageToInflict
-
-    // const damagesList = [bashing, lethal, aggravated]
-    // const fullDamage = damagesList.reduce((amount, damage) => amount + damage, 0)
-    // let difference = fullDamage - this.getFullHealth() // need to make it 0 (if it's possible)
-
-    /** Place free damage */
+    /** Place damage to free boxes */
     if (undamaged > 0) {
       this._damage[type] += undamaged
       value -= undamaged
