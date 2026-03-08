@@ -4,21 +4,22 @@ import {
   type IBaseCharacterGenerator,
   type IBaseCharacterGeneratorArguments,
 } from './BaseCharacter'
-import type {
-  DamageType,
-  MentalAttribute,
-  MentalSkill,
-  PhysicalAttribute,
-  PhysicalSkill,
-  Skill,
-  SocialAttribute,
-  SocialSkill,
-} from './types'
+import type { DamageType } from './types'
 
 export type MaterialAttributeCategory = 'mental' | 'physical' | 'social'
+export type MentalAttribute = 'intelligence' | 'wits' | 'resolve'
+export type PhysicalAttribute = 'strength' | 'dexterity' | 'stamina'
+export type SocialAttribute = 'presence' | 'manipulation' | 'composure'
+
 export type MaterialAttribute = MentalAttribute | PhysicalAttribute | SocialAttribute
 export type MaterialAttributesRecord = Record<MaterialAttribute, number>
 export type MaterialSkillsRecord = Record<Skill, number>
+
+export type MentalSkill = 'academics'
+export type PhysicalSkill = 'athletics'
+export type SocialSkill = 'animal_ken'
+
+export type Skill = MentalSkill | PhysicalSkill | SocialSkill
 
 // Append attributes & skills
 export interface IMaterialCharacter extends IBaseCharacter {

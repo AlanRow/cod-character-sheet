@@ -1,4 +1,8 @@
-import type { DamageType, MeritInfo } from './types'
+export type MeritInfo = {
+  id: string
+  name: string
+  cost: number
+}
 
 // Цели данного класса:
 // 1) Хранение данных в валидном виде
