@@ -4,7 +4,6 @@ import {
   type IBaseCharacterGenerator,
   type IBaseCharacterGeneratorArguments,
 } from './BaseCharacter'
-import type { DamageType } from './types'
 
 export type MaterialAttributeCategory = 'mental' | 'physical' | 'social'
 export type MentalAttribute = 'intelligence' | 'wits' | 'resolve'
@@ -12,6 +11,7 @@ export type PhysicalAttribute = 'strength' | 'dexterity' | 'stamina'
 export type SocialAttribute = 'presence' | 'manipulation' | 'composure'
 
 export type MaterialAttribute = MentalAttribute | PhysicalAttribute | SocialAttribute
+
 export type MaterialAttributesRecord = Record<MaterialAttribute, number>
 export type MaterialSkillsRecord = Record<Skill, number>
 
@@ -21,16 +21,14 @@ export type SocialSkill = 'animal_ken'
 
 export type Skill = MentalSkill | PhysicalSkill | SocialSkill
 
+export type MaterialDamage = 'bashing' | 'lethal' | 'aggravated'
+
 // Append attributes & skills
-export interface IMaterialCharacter extends IBaseCharacter {
+export interface IMaterialCharacter extends IBaseCharacter<MaterialAttribute, MaterialDamage> {
   // needed?
   getMentalAttributeKeys(): MentalAttribute[]
   getPhysicaAttributeKeys(): PhysicalAttribute[]
   getSocialAttributeKeys(): SocialAttribute[]
-
-  // attributes
-  getAttribute(name: MaterialAttribute): number
-  setAttribute(name: MaterialAttribute, value: number): void
 
   // skills
   getSkill(name: Skill): number
@@ -53,12 +51,15 @@ export type IMaterialCharacterGenerator = IBaseCharacterGenerator<
   IMaterialCharacterGeneratorArguments
 >
 
-export class MaterialCharacter extends BaseCharacter implements IMaterialCharacter {
+export class MaterialCharacter
+  extends BaseCharacter<MaterialAttribute, MaterialDamage>
+  implements IMaterialCharacter
+{
   _attributes: MaterialAttributesRecord
   _skills: MaterialSkillsRecord
   _trait_limit: number // make getter for base character
 
-  _damage: Record<DamageType, number>
+  _damage: Record<MaterialDamage, number>
 
   constructor() {
     super()
@@ -136,7 +137,7 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
   }
 
   // Health & Damage
-  static getSevererDamageType(type: DamageType): DamageType | null {
+  static getSevererDamageType(type: MaterialDamage): MaterialDamage | null {
     switch (type) {
       case 'aggravated':
         return null
@@ -146,7 +147,7 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
         return 'lethal'
     }
   }
-  static getLighterDamageType(type: DamageType): DamageType | null {
+  static getLighterDamageType(type: MaterialDamage): MaterialDamage | null {
     switch (type) {
       case 'aggravated':
         return 'lethal'
@@ -159,10 +160,13 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
   getFullHealth(): number {
     return this._sizeFactor + this._attributes.stamina
   }
-  getDamage(type: DamageType): number {
+  getDamage(type: MaterialDamage): number {
     return this._damage[type]
   }
-  inflictDamage(type: DamageType, value: number): void {
+  getFullDamage(): number {
+    return this.getDamage('aggravated') + this.getDamage('lethal') + this.getDamage('bashing')
+  }
+  inflictDamage(type: MaterialDamage, value: number): void {
     const undamaged = this.getUndamaged()
 
     /** If there is less or equal new damage than rest health, just add it */
@@ -180,7 +184,7 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
     /** Now we can only overwrite or enhance damage */
 
     /** Check if we can overwrite some lighter damage with it */
-    let overwriteDamageType: DamageType | null = 'bashing'
+    let overwriteDamageType: MaterialDamage | null = 'bashing'
     while (overwriteDamageType !== type && overwriteDamageType !== null && value > 0) {
       const overwriteDamage = this._damage[overwriteDamageType]
       const overwriteValue = Math.min(overwriteDamage, value)
@@ -195,7 +199,7 @@ export class MaterialCharacter extends BaseCharacter implements IMaterialCharact
     if (value === 0) return
 
     /** Otherwise we only can enhance damage type because all lighter damage is overwritten */
-    let enhancingDamageType: DamageType | null = type
+    let enhancingDamageType: MaterialDamage | null = type
     while (value > 0 && enhancingDamageType !== null) {
       const enhancedType = MaterialCharacter.getSevererDamageType(enhancingDamageType)
       if (enhancedType === null) break // impossible, but check

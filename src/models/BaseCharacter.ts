@@ -1,13 +1,22 @@
+import type { Branded } from '@/utils/types'
+
 export type MeritInfo = {
   id: string
   name: string
   cost: number
 }
 
+// I need to research how to extend these brand types
+// export type Attribute = Branded<string, 'Attribute'>
+// export type Damage = Branded<string, 'Damage'>
+
+export type Attribute = string
+export type Damage = string
+
 // Цели данного класса:
 // 1) Хранение данных в валидном виде
 // 2) Вычисление вторичных параметров
-export interface IBaseCharacter {
+export interface IBaseCharacter<A extends Attribute, D extends Damage> {
   name: string
   willpower: number
   sizeFactor: number
@@ -16,6 +25,10 @@ export interface IBaseCharacter {
   // Traits
   getTraitLimit(): number
 
+  // attributes
+  getAttribute(name: A): number
+  setAttribute(name: A, value: number): void
+
   // Merits
   getMerits(): MeritInfo[]
   addMerit(merit: MeritInfo): void
@@ -23,10 +36,10 @@ export interface IBaseCharacter {
 
   // Health & Damage
   getFullHealth(): number
-  getDamage(type: DamageType): number
+  getDamage(type: D): number
   getFullDamage(): number
   getUndamaged(): number
-  inflictDamage(type: DamageType, value: number): void
+  inflictDamage(type: D, value: number): void
   clearDamage(): void
 
   // Calculated
@@ -39,7 +52,7 @@ export interface IBaseCharacter {
 
 // Fabric function
 export interface IBaseCharacterGenerator<
-  TCharacter extends IBaseCharacter,
+  TCharacter extends IBaseCharacter<Attribute, Damage>,
   TArguments extends IBaseCharacterGeneratorArguments,
 > {
   (args?: TArguments): TCharacter
@@ -47,7 +60,10 @@ export interface IBaseCharacterGenerator<
 
 export type IBaseCharacterGeneratorArguments = {}
 
-export abstract class BaseCharacter implements IBaseCharacter {
+export abstract class BaseCharacter<
+  A extends Attribute,
+  D extends Damage,
+> implements IBaseCharacter<A, D> {
   static MAX_WILLPOWER = 10
 
   _name: string
@@ -61,9 +77,10 @@ export abstract class BaseCharacter implements IBaseCharacter {
     this._willpower = 0
     this._sizeFactor = 5
     this._speedFactor = 5
-
     this._merits = []
   }
+  abstract getAttribute(name: Attribute): number
+  abstract setAttribute(name: Attribute, value: number): void
 
   get name() {
     return this._name
@@ -117,12 +134,10 @@ export abstract class BaseCharacter implements IBaseCharacter {
   }
 
   abstract getFullHealth(): number
-  abstract getDamage(type: DamageType): number
-  abstract inflictDamage(type: DamageType, value: number): void
+  abstract getDamage(type: Damage): number
+  abstract inflictDamage(type: Damage, value: number): void
   abstract clearDamage(): void
-  getFullDamage(): number {
-    return this.getDamage('aggravated') + this.getDamage('lethal') + this.getDamage('bashing')
-  }
+  abstract getFullDamage(): number
   getUndamaged(): number {
     return this.getFullHealth() - this.getFullDamage()
   }
